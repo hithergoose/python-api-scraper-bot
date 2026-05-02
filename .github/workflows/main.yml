@@ -1,0 +1,30 @@
+name: Bot Automatizado Contactos Postventa
+
+on:
+  schedule:
+    # Se ejecuta todos los días a las 6:00 AM hora de México (12:00 UTC)
+    - cron: '0 12 * * *'
+  workflow_dispatch: # Botón manual en GitHub Actions
+
+jobs:
+  extraccion-contactos:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v3
+
+      - name: Instalar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar Extractor de Contactos
+        env:
+          CREDENCIALES_GOOGLE: ${{ secrets.CREDENCIALES_GOOGLE }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          API_LOGIN_PAYLOAD: ${{ secrets.API_LOGIN_PAYLOAD }}
+        run: python bot_contactos.py
