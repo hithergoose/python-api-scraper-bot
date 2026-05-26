@@ -16,15 +16,10 @@ from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
 # Constantes del proyecto
-PROYECTOS_PERMITIDOS = [
-    "CIUDAD MADERAS BOSQUES", "CIUDAD MADERAS CELAYA", "CIUDAD MADERAS CORREGIDORA QUERÉTARO", "CIUDAD MADERAS LEON",
-    "CIUDAD MADERAS MONTAÑA LEÓN", "CIUDAD MADERAS MONTAÑA QUERÉTARO", "CIUDAD MADERAS MONTAÑA SAN LUIS", "CIUDAD MADERAS NORTE QUERETARO",
-    "CIUDAD MADERAS PENÍNSULA", "CIUDAD MADERAS PRIVADA BOSQUES", "CIUDAD MADERAS PRIVADA CORREGIDORA", "CIUDAD MADERAS PRIVADA PENÍNSULA",
-    "CIUDAD MADERAS QUERÉTARO", "CIUDAD MADERAS SAN LUIS POTOSI", "CIUDAD MADERAS SAN MIGUEL", "CIUDAD MADERAS SUR I", "CIUDAD MADERAS SUR II"
-]
+PROYECTOS_PERMITIDOS = [Aquí va la lista de todos los proyectos que se quieren descargar]
 HOJA_DESTINO = "Contactos"
-ID_HOJA_CALCULO = "18A475JufsfP1UXuIF2Etf-6uttW538vyuKYj7aWgaWM" # Tu Excel de Contactos
-ID_CARPETA_DRIVE = "0ACgWjO0lUP4yUk9PVA" # Revisa si quieres usar esta misma carpeta de respaldos
+ID_HOJA_CALCULO = "[ID_GOOGLE_SHEETS]" # Tu Excel de Contactos
+ID_CARPETA_DRIVE = "[ID_DRIVE]" # Revisa si quieres usar esta misma carpeta de respaldos
 
 def enviar_correo(asunto, cuerpo_html, destinatarios):
     remitente = "aux.adm6@gph.mx"
@@ -73,7 +68,7 @@ def ejecutar_bot():
         # FASE 1: INICIO DE SESIÓN
         # ==========================================
         print("🔑 Autenticando en la API...")
-        url_login = "https://api-cobranza.gphsis.com/index.php/User/verificar_gmail"
+        url_login = "[URL_ENDPOINT_API]"
         payload_login = json.loads(os.environ.get("API_LOGIN_PAYLOAD"))
         
         resp_login = session.post(url_login, json=payload_login, timeout=10)
@@ -89,7 +84,7 @@ def ejecutar_bot():
         # FASE 2: OBTENER PROYECTOS PERMITIDOS
         # ==========================================
         print("📋 Descargando catálogo de proyectos...")
-        resp_proyectos = session.get("https://api-cobranza.gphsis.com/index.php/Catalogo/PryoetosLotesGPH", headers=headers_api)
+        resp_proyectos = session.get("[URL_ENDPOINT_API]", headers=headers_api)
         todos_los_proyectos = resp_proyectos.json().get("proyectos", [])
         
         peticiones = []
@@ -109,7 +104,7 @@ def ejecutar_bot():
         # ==========================================
         print("📥 Descargando contactos en paralelo...")
         datos_crudos = []
-        url_contactos = "https://api-cobranza.gphsis.com/index.php/PosVenta/Contactos/"
+        url_contactos = "[URL_ENDPOINT_API]"
         
         with ThreadPoolExecutor(max_workers=10) as executor:
             futuros = [executor.submit(fetch_contactos, session, url_contactos, req, headers_api) for req in peticiones]
@@ -124,8 +119,8 @@ def ejecutar_bot():
         # ==========================================
         print("🧹 Mapeando a las columnas de Google Sheets...")
         # Mapeamos los nombres crudos de la API a los encabezados requeridos
-        columnas_api = ["nproyecto", "siglas", "condominio", "lote", "ncliente", "isEmpresa", "cemail", "ccelular", "cfijo", "estatus", "adeudo", "calle", "numExt", "colonia", "municipio", "estado", "cod_post", "Reflote", "ClaveCat"]
-        nombres_finales = ["Proyecto", "Siglas", "Condominio", "Lote", "Cliente", "Tipo Persona", "Email", "Celular", "Fijo", "Estatus", "Adeudo", "Calle", "Num Ext", "Colonia", "Municipio", "Estado", "CP", "Ref Lote", "Clave Catastral"]
+        columnas_api = ["NOMBRE_COLUMNAS"]
+        nombres_finales = ["NOMBRE_PROYECTOS"]
         
         # Validar si las columnas existen (por si algún valor viene vacío en el JSON)
         for col in columnas_api:
